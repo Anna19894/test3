@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Юпитерианский Потенциал</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Georgia, serif;
+            background: linear-gradient(135deg, #1a0033, #330066, #4d0080, #6600cc);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* Мерцающие частички */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: radial-gradient(circle, #fff, #e6ccff);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+            box-shadow: 0 0 6px #e6ccff, 0 0 12px #e6ccff;
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+                opacity: 1;
+            }
+            50% {
+                transform: translateY(-20px) rotate(180deg);
+                opacity: 0.7;
+            }
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        /* Стеклянный эффект */
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .quiz-header {
+            text-align: center;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .quiz-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+        
+        .quiz-subtitle {
+            font-size: 1.3rem;
+            color: #e6ccff;
+            font-style: italic;
+        }
+        
+        .question-container {
+            padding: 30px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .question-number {
+            color: #ccaaff;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .question-text {
+            color: #fff;
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+        
+        .answers-grid {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .answer-option {
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .answer-option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .answer-option:hover::before {
+            left: 100%;
+        }
+        
+        .answer-option:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #ccaaff;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(204, 170, 255, 0.3);
+        }
+        
+        .answer-option.selected {
+            background: rgba(204, 170, 255, 0.2);
+            border-color: #ccaaff;
+            box-shadow: 0 0 20px rgba(204, 170, 255, 0.4);
+        }
+        
+        .answer-letter {
+            color: #ccaaff;
+            font-weight: bold;
+            margin-right: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .answer-text {
+            color: #fff;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #6600cc, #9933ff);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 0, 204, 0.4);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 0, 204, 0.6);
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ccaaff;
+            border: 2px solid rgba(204, 170, 255, 0.3);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #ccaaff;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 0 20px;
+            flex-grow: 1;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #6600cc, #ccaaff);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px rgba(204, 170, 255, 0.6);
+        }
+        
+        .result-container {
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .result-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.2rem;
+            color: #ccaaff;
+            margin-bottom: 20px;
+        }
+        
+        .result-color {
+            font-size: 1.3rem;
+            color: #fff;
+            margin-bottom: 15px;
+        }
+        
+        .result-energy {
+            font-size: 1.2rem;
+            color: #e6ccff;
+            font-style: italic;
+            margin-bottom: 25px;
+        }
+        
+        .result-description {
+            color: #fff;
+            font-size: 1.1rem;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+        
+        .result-spell {
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid #ccaaff;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 0 10px 10px 0;
+            font-style: italic;
+            color: #e6ccff;
+            font-size: 1.1rem;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .quiz-title {
+                font-size: 2rem;
+            }
+            
+            .quiz-subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .question-text {
+                font-size: 1.2rem;
+            }
+            
+            .answer-text {
+                font-size: 1rem;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            .question-container,
+            .result-container {
+                padding: 20px;
+            }
+            
+            .navigation {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .progress-bar {
+                order: -1;
+                margin: 0 0 15px 0;
+            }
+        }
+        
+        .icon {
+            font-size: 1.5rem;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Мерцающие частички -->
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <div class="glass quiz-header">
+            <h1 class="quiz-title">МИНИ-ТЕСТ</h1>
+            <p class="quiz-subtitle">Твой Юпитерианский Потенциал</p>
+            <p style="margin-top: 15px; color: #ccaaff; font-size: 0.9rem;">© Вязать здорово 🔮 Магия узора</p>
+        </div>
+        
+        <div id="quiz-container">
+            <!-- Вопросы будут генерироваться здесь -->
+        </div>
+        
+        <div class="glass navigation">
+            <button class="btn btn-secondary" id="prevBtn" onclick="changeQuestion(-1)">Назад</button>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+            <button class="btn btn-primary" id="nextBtn" onclick="changeQuestion(1)">Далее</button>
+        </div>
+        
+        <div id="result-container" class="glass result-container hidden">
+            <!-- Результат будет отображен здесь -->
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                number: 1,
+                text: "Какой оттенок фиолетового тебя больше привлекает?",
+                options: [
+                    { letter: "А", text: "Нежная лаванда - мягкий, романтичный" },
+                    { letter: "Б", text: "Аметист - глубокий, насыщенный" },
+                    { letter: "В", text: "Королевский пурпур - яркий, властный" },
+                    { letter: "Г", text: "Баклажан - темный, мистический" }
+                ]
+            },
+            {
+                number: 2,
+                text: "Когда ты чувствуешь прилив творческой энергии?",
+                options: [
+                    { letter: "А", text: "Рано утром, с первыми лучами солнца" },
+                    { letter: "Б", text: "Днем, когда все дела переделаны" },
+                    { letter: "В", text: "Вечером, в уютной домашней обстановке" },
+                    { letter: "Г", text: "Ночью, в тишине и уединении" }
+                ]
+            },
+            {
+                number: 3,
+                text: "Что для тебя означает 'изобилие'?",
+                options: [
+                    { letter: "А", text: "Гармония и внутренний покой" },
+                    { letter: "Б", text: "Качественные вещи и комфорт" },
+                    { letter: "В", text: "Признание и высокий статус" },
+                    { letter: "Г", text: "Знания и духовное развитие" }
+                ]
+            },
+            {
+                number: 4,
+                text: "Какой стиль вязания тебе ближе?",
+                options: [
+                    { letter: "А", text: "Воздушные, ажурные узоры" },
+                    { letter: "Б", text: "Классические, проверенные временем" },
+                    { letter: "В", text: "Сложные, требующие мастерства" },
+                    { letter: "Г", text: "Необычные, экспериментальные" }
+                ]
+            },
+            {
+                number: 5,
+                text: "Где бы ты разместила изделие для привлечения богатства?",
+                options: [
+                    { letter: "А", text: "В спальне - для гармонии в отношениях" },
+                    { letter: "Б", text: "В гостиной - на самом видном месте" },
+                    { letter: "В", text: "В рабочем кабинете - для карьеры" },
+                    { letter: "Г", text: "В личном уголке для медитаций" }
+                ]
+            },
+            {
+                number: 6,
+                text: "Как ты относишься к планетарной магии?",
+                options: [
+                    { letter: "А", text: "С легким скептицизмом, но интересно" },
+                    { letter: "Б", text: "Позитивно - почему бы не попробовать" },
+                    { letter: "В", text: "Серьезно - изучаю и применяю активно" },
+                    { letter: "Г", text: "Это часть моего мировоззрения" }
+                ]
+            },
+            {
+                number: 7,
+                text: "Какой результат от 'магического' изделия ты ожидаешь?",
+                options: [
+                    { letter: "А", text: "Больше любви и понимания в семье" },
+                    { letter: "Б", text: "Стабильность и постепенный рост доходов" },
+                    { letter: "В", text: "Быстрые изменения и большие возможности" },
+                    { letter: "Г", text: "Развитие интуиции и мудрости" }
+                ]
+            }
+        ];
+        
+        const results = {
+            'А': {
+                title: "ЛАВАНДОВОЕ СПОКОЙСТВИЕ",
+                color: "Нежная лаванда и сиреневые оттенки",
+                energy: "Мягкая, гармонизирующая",
+                description: "Вяжи в утренние часы (7-9 утра). Используй натуральные материалы: хлопок, лен. Создавай предметы для дома: салфетки, прихватки, пледы. Твоя специализация - семейное благополучие и гармония.",
+                spell: "Лаванда нежная, мир в дом принеси, достаток тихий, но верный даруй"
+            },
+            'Б': {
+                title: "АМЕТИСТОВАЯ СТАБИЛЬНОСТЬ",
+                color: "Классический аметистовый и средние тона фиолетового",
+                energy: "Стабильная, накопительная",
+                description: "Лучшее время: дневные часы (11-15). Материал: качественная шерсть, кашемир. Проекты: свитера, кардиганы, аксессуары на каждый день. Твоя сила - постепенное, но уверенное накопление богатства.",
+                spell: "Аметист мудрости, богатство копи, по капле, по нитке изобилие твори"
+            },
+            'В': {
+                title: "КОРОЛЕВСКАЯ МОЩЬ",
+                color: "Яркий королевский пурпур и насыщенные оттенки",
+                energy: "Мощная, трансформирующая",
+                description: "Время силы: вечер (17-20 часов). Элитные материалы: альпака, шелк с шерстью. Проекты: статусные вещи, деловые аксессуары. Твоя стихия - быстрые изменения и карьерный рост.",
+                spell: "Пурпур власти, силу дай, границы раздвигай, путь к успеху открывай"
+            },
+            'Г': {
+                title: "МИСТИЧЕСКАЯ ГЛУБИНА",
+                color: "Темные, глубокие оттенки: баклажан, индиго",
+                energy: "Трансформирующая, защитная",
+                description: "Магическое время: поздний вечер или ночь (21-23). Мистические материалы: темная шерсть, добавки металлизированных нитей. Проекты: обереги, медитативные предметы, ритуальные изделия. Твой дар - интуитивное понимание денежных потоков.",
+                spell: "Темный фиолет, тайны храни, мудрость Юпитера в нити вплети"
+            }
+        };
+        
+        let currentQuestion = 0;
+        let answers = {};
+        
+        // Создание частичек
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // Случайная позиция
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                
+                // Случайная задержка анимации
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                
+                // Случайная продолжительность
+                particle.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        function renderQuestion() {
+            const container = document.getElementById('quiz-container');
+            const question = questions[currentQuestion];
+            
+            container.innerHTML = `
+                <div class="glass question-container">
+                    <div class="question-number">ВОПРОС ${question.number}</div>
+                    <div class="question-text">${question.text}</div>
+                    <div class="answers-grid">
+                        ${question.options.map(option => `
+                            <div class="answer-option" onclick="selectAnswer('${option.letter}')">
+                                <span class="answer-letter">${option.letter})</span>
+                                <span class="answer-text">${option.text}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            // Выделить уже выбранный ответ
+            if (answers[currentQuestion]) {
+                const selectedOption = document.querySelector(`[onclick="selectAnswer('${answers[currentQuestion]}')"]`);
+                if (selectedOption) {
+                    selectedOption.classList.add('selected');
+                }
+            }
+            
+            updateNavigation();
+            updateProgress();
+        }
+        
+        function selectAnswer(letter) {
+            answers[currentQuestion] = letter;
+            
+            // Убрать выделение со всех опций
+            document.querySelectorAll('.answer-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            // Выделить выбранную опцию
+            const selectedOption = document.querySelector(`[onclick="selectAnswer('${letter}')"]`);
+            if (selectedOption) {
+                selectedOption.classList.add('selected');
+            }
+            
+            updateNavigation();
+        }
+        
+        function changeQuestion(direction) {
+            const newQuestion = currentQuestion + direction;
+            
+            if (newQuestion >= 0 && newQuestion < questions.length) {
+                currentQuestion = newQuestion;
+                renderQuestion();
+            } else if (newQuestion === questions.length) {
+                showResults();
+            }
+        }
+        
+        function updateNavigation() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            prevBtn.style.display = currentQuestion === 0 ? 'none' : 'block';
+            
+            if (currentQuestion === questions.length - 1) {
+                nextBtn.textContent = answers[currentQuestion] ? 'Результат' : 'Выберите ответ';
+                nextBtn.disabled = !answers[currentQuestion];
+            } else {
+                nextBtn.textContent = 'Далее';
+                nextBtn.disabled = !answers[currentQuestion];
+            }
+        }
+        
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+        
+        function showResults() {
+            const answerCounts = { 'А': 0, 'Б': 0, 'В': 0, 'Г': 0 };
+            
+            Object.values(answers).forEach(answer => {
+                answerCounts[answer]++;
+            });
+            
+            const maxCount = Math.max(...Object.values(answerCounts));
+            const resultType = Object.keys(answerCounts).find(key => answerCounts[key] === maxCount);
+            const result = results[resultType];
+            
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.querySelector('.navigation').classList.add('hidden');
+            
+            const resultContainer = document.getElementById('result-container');
+            resultContainer.innerHTML = `
+                <h2 class="result-title">${result.title}</h2>
+                <div class="result-color"><strong>Твой цвет:</strong> ${result.color}</div>
+                <div class="result-energy"><strong>Планетарная энергия:</strong> ${result.energy}</div>
+                <div class="result-description">${result.description}</div>
+                <div class="result-spell">"${result.spell}"</div>
+                <div style="margin: 20px 0; color: #ccaaff; font-size: 0.9rem; border-top: 1px solid rgba(204, 170, 255, 0.3); padding-top: 15px;">© Вязать здорово 🔮 Магия узора</div>
+                <button class="btn btn-primary" onclick="restartQuiz()">Пройти еще раз</button>
+            `;
+            
+            resultContainer.classList.remove('hidden');
+        }
+        
+        function restartQuiz() {
+            currentQuestion = 0;
+            answers = {};
+            
+            document.getElementById('result-container').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            document.querySelector('.navigation').classList.remove('hidden');
+            
+            renderQuestion();
+        }
+        
+        // Инициализация
+        createParticles();
+        renderQuestion();
+    </script>
+</body>
+</html>
